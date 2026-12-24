@@ -1,0 +1,109 @@
+# GWLab
+### An Open-Source Scientific Research and Educational Platform for Gravitational-Wave Physics
+
+GWLab is an independent scientific computing and educational platform designed to explore gravitational-wave physics through numerical simulations, signal analysis, and interactive scientific visualisations.
+
+The project brings together computational tools and educational modules in a unified web application, providing an accessible environment for exploring selected concepts and workflows in gravitational-wave astrophysics.
+
+> **Scientific scope:** GWLab currently combines numerical scientific calculations with schematic and educational demonstrations. Illustrative models are not calibrated predictions and should not be treated as substitutes for complete research analyses.
+
+## Features
+
+### 1. Numerical Scientific Tools
+
+**Compact Binary Waveform Simulator**
+- Numerical waveform generation using PyCBC.
+- Supports Binary Black Hole (BBH), Binary Neutron Star (BNS), and Neutron Star–Black Hole (NSBH) systems.
+- Configurable component masses, lower frequency, sampling rate, distance, inclination, and aligned spins.
+- Uses the TaylorT4 approximant through the current frontend interface.
+- Generates plus and cross polarisations.
+
+**Waveform Analysis and Visualisation**
+- Time-domain gravitational-wave polarisations.
+- Frequency-domain amplitude spectra.
+- Chirp mass and total mass.
+- Mass ratio, waveform duration, and frequency resolution.
+- Transfer of generated waveforms to the scientific analysis module.
+
+**Signal Analysis**
+- Power Spectral Density (PSD) estimation using Welch's method.
+- Amplitude Spectral Density (ASD) calculation.
+- Configurable segment duration, overlap, and window.
+- Numerical strain input.
+
+### 2. Interactive Educational Modules
+
+| Module | Description |
+|---|---|
+| GW Source Visualiser | Schematic illustrations of gravitational-wave sources |
+| Signal Classification | Introduction to different gravitational-wave signal classes |
+| Superposition | Numerical addition of sinusoidal signals |
+| Cosmological SGWB Explorer | Simplified phenomenological illustrations |
+| Astrophysical SGWB Explorer | Illustrative stochastic-background spectrum |
+| Detector Laboratory | Simplified detector-response concepts |
+| Data Management | Strain input and CSV export |
+| Documentation | Scientific explanations and reference material |
+
+**Important:** The SGWB explorers and simplified detector modules are educational implementations, not complete calibrated scientific prediction pipelines.
+
+## Scientific Methods
+
+### Compact Binary Waveforms
+
+The backend uses the PyCBC time-domain waveform generation interface.
+
+The two gravitational-wave polarisations are:
+
+- `h_plus(t)`
+- `h_cross(t)`
+
+The generated waveforms are also transformed into the frequency domain.
+
+### Power Spectral Density
+
+The PSD is estimated using Welch's method, with density scaling and configurable windowing parameters.
+
+### Amplitude Spectral Density
+
+The ASD is calculated from the PSD:
+
+\[
+ASD(f)=\sqrt{PSD(f)}
+\]
+
+Units:
+- PSD: strain²/Hz
+- ASD: strain/√Hz
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Frontend | React, JavaScript, Vite |
+| Visualisation | Plotly.js |
+| Backend | Python, FastAPI |
+| Scientific computation | PyCBC, NumPy, SciPy |
+| API server | Uvicorn |
+
+## Project Structure
+
+```text
+GWLab/
+├── backend/
+│   ├── app/
+│   │   └── main.py
+│   └── scientific_engine/
+│       ├── analysis/
+│       │   ├── psd.py
+│       │   └── asd.py
+│       └── waveforms/
+│           ├── bbh.py
+│           └── compact_binary.py
+├── frontend/
+│   ├── public/
+│   └── src/
+├── documentation/
+├── examples/
+├── results/
+├── test_waveform.py
+└── README.md
