@@ -1,15 +1,46 @@
-from typing import Literal
+import logging
+import os
+from typing import Annotated, Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, FiniteFloat, field_validator
+from pycbc.waveform import td_approximants
 
 from backend.scientific_engine.waveforms.compact_binary import (
     generate_compact_binary_waveform
 )
-
 from backend.scientific_engine.analysis.psd import calculate_psd
 from backend.scientific_engine.analysis.asd import calculate_asd
+
+
+# =====================================================
+# LOGGING
+# =====================================================
+
+logging.basicConfig(level=logging.INFO)
+
+logger = logging.getLogger("gwlab")
+
+
+# =====================================================
+# APPLICATION CONFIGURATION
+# =====================================================
+
+DEFAULT_ORIGINS = ["http://localhost:5173"]
+
+configured_origins = os.getenv("GWLAB_ALLOWED_ORIGINS")
+
+if configured_origins:
+    ALLOWED_ORIGINS = [
+        origin.strip().rstrip("/")
+        for origin in configured_origins.split(",")
+        if origin.strip()
+    ]
+else:
+    ALLOWED_ORIGINS = DEFAULT_ORIGINS
 
 
 app = FastAPI(
@@ -21,49 +52,135 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 
+# =====================================================
+# VALIDATION ERROR HANDLER
+# =====================================================
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(
+    request: Request,
+    exc: RequestValidationError
+):
+    errors = [
+        {
+            "loc": list(error["loc"]),
+            "msg": error["msg"],
+            "type": error["type"]
+        }
+        for error in exc.errors()
+    ]
+
+    return JSONResponse(
+        status_code=422,
+        content={"detail": errors}
+    )
+
+
+
+# =====================================================
+# REQUEST MODELS
+# =====================================================
+
 class CompactBinaryRequest(BaseModel):
+
     source_type: Literal["BBH", "BNS", "NSBH"] = "BBH"
 
-    mass1: float = Field(default=30.0, gt=0, le=200)
-    mass2: float = Field(default=30.0, gt=0, le=200)
+    mass1: Annotated[
+        float,
+        Field(default=30.0, gt=0, le=200, allow_inf_nan=False)
+    ]
 
-    f_lower: float = Field(default=30.0, gt=0)
+    mass2: Annotated[
+        float,
+        Field(default=30.0, gt=0, le=200, allow_inf_nan=False)
+    ]
+
+    f_lower: Annotated[
+        float,
+        Field(default=30.0, gt=0, allow_inf_nan=False)
+    ]
 
     sample_rate: int = Field(default=1024, ge=256, le=8192)
 
     approximant: str = "TaylorT4"
 
-    distance_mpc: float = Field(default=100.0, gt=0)
+    distance_mpc: Annotated[
+        float,
+        Field(default=100.0, gt=0, allow_inf_nan=False)
+    ]
 
-    inclination: float = Field(default=0.0, ge=0, le=3.141592653589793)
+    inclination: Annotated[
+        float,
+        Field(default=0.0, ge=0, le=3.141592653589793,
+              allow_inf_nan=False)
+    ]
 
-    spin1z: float = Field(default=0.0, ge=-1, le=1)
-    spin2z: float = Field(default=0.0, ge=-1, le=1)
+    spin1z: Annotated[
+        float,
+        Field(default=0.0, ge=-1, le=1, allow_inf_nan=False)
+    ]
 
-    coa_phase: float = 0.0
+    spin2z: Annotated[
+        float,
+        Field(default=0.0, ge=-1, le=1, allow_inf_nan=False)
+    ]
+
+    coa_phase: FiniteFloat = 0.0
+
+    @field_validator("approximant")
+    @classmethod
+    def validate_approximant(cls, value):
+
+        value = value.strip()
+
+        if value not in td_approximants():
+            raise ValueError(
+                f"Unsupported time-domain approximant: {value}"
+            )
+
+        return value
 
 
 class PSDRequest(BaseModel):
-    strain: list[float] = Field(max_length=500000)
 
-    sample_rate: int = Field(default=4096, ge=1, le=16384)
+    strain: list[FiniteFloat] = Field(
+        min_length=2,
+        max_length=500000
+    )
 
-    segment_duration: float = Field(default=0.125, gt=0)
+    sample_rate: int = Field(
+        default=4096,
+        ge=1,
+        le=16384
+    )
 
-    overlap: float = Field(default=0.5, ge=0, lt=1)
+    segment_duration: Annotated[
+        float,
+        Field(default=0.125, gt=0, allow_inf_nan=False)
+    ]
+
+    overlap: Annotated[
+        float,
+        Field(default=0.5, ge=0, lt=1, allow_inf_nan=False)
+    ]
 
     window: str = "hann"
 
 
+# =====================================================
+# ROOT ENDPOINT
+# =====================================================
+
 @app.get("/")
 def home():
+
     return {
         "project": "GWLab",
         "status": "running",
@@ -71,13 +188,23 @@ def home():
     }
 
 
+# =====================================================
+# HEALTH CHECK
+# =====================================================
+
 @app.get("/health")
 def health_check():
+
     return {"status": "healthy"}
 
 
+# =====================================================
+# API STATUS
+# =====================================================
+
 @app.get("/api/status")
 def api_status():
+
     return {
         "application": "GWLab",
         "backend": "FastAPI",
@@ -92,9 +219,15 @@ def api_status():
     }
 
 
+# =====================================================
+# COMPACT BINARY WAVEFORM
+# =====================================================
+
 @app.post("/api/waveform/compact-binary")
 def generate_compact_binary(request: CompactBinaryRequest):
+
     try:
+
         waveform = generate_compact_binary_waveform(
             source_type=request.source_type,
             mass1=request.mass1,
@@ -116,22 +249,43 @@ def generate_compact_binary(request: CompactBinaryRequest):
         }
 
     except ValueError as error:
-        raise HTTPException(status_code=400, detail=str(error))
 
-    except Exception as error:
-        raise HTTPException(status_code=500, detail=str(error))
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    except Exception:
+
+        logger.exception("Compact binary waveform generation failed")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Waveform generation failed. Check server logs."
+        )
 
 
-# Backwards-compatible BBH endpoint
+# =====================================================
+# BACKWARDS-COMPATIBLE BBH ENDPOINT
+# =====================================================
+
 @app.post("/api/waveform/bbh")
 def generate_bbh(request: CompactBinaryRequest):
+
     request.source_type = "BBH"
+
     return generate_compact_binary(request)
 
 
+# =====================================================
+# POWER SPECTRAL DENSITY
+# =====================================================
+
 @app.post("/api/analysis/psd")
 def calculate_signal_psd(request: PSDRequest):
+
     try:
+
         result = calculate_psd(
             strain=request.strain,
             sample_rate=request.sample_rate,
@@ -147,15 +301,31 @@ def calculate_signal_psd(request: PSDRequest):
         }
 
     except ValueError as error:
-        raise HTTPException(status_code=400, detail=str(error))
 
-    except Exception as error:
-        raise HTTPException(status_code=500, detail=str(error))
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
 
+    except Exception:
+
+        logger.exception("PSD calculation failed")
+
+        raise HTTPException(
+            status_code=500,
+            detail="PSD calculation failed. Check server logs."
+        )
+
+
+# =====================================================
+# PSD + ASD SPECTRUM
+# =====================================================
 
 @app.post("/api/analysis/spectrum")
 def calculate_signal_spectrum(request: PSDRequest):
+
     try:
+
         psd_result = calculate_psd(
             strain=request.strain,
             sample_rate=request.sample_rate,
@@ -186,7 +356,17 @@ def calculate_signal_spectrum(request: PSDRequest):
         }
 
     except ValueError as error:
-        raise HTTPException(status_code=400, detail=str(error))
 
-    except Exception as error:
-        raise HTTPException(status_code=500, detail=str(error))
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    except Exception:
+
+        logger.exception("PSD and ASD spectrum calculation failed")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Spectrum calculation failed. Check server logs."
+        )
