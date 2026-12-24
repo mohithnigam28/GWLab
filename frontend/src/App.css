@@ -56,6 +56,24 @@
   margin-bottom: 30px;
 }
 
+.nav-container {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #49416f transparent;
+}
+
+.nav-container::-webkit-scrollbar {
+  width: 5px;
+}
+
+.nav-container::-webkit-scrollbar-thumb {
+  background: #49416f;
+  border-radius: 10px;
+}
+
 .nav-heading,
 .eyebrow {
   font-size: 10px;

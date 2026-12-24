@@ -1,7 +1,6 @@
 import { useState } from "react";
 import Plot from "react-plotly.js";
-
-const API_URL = "http://localhost:8000";
+import { generateCompactBinaryWaveform } from "../services/api";
 
 const plotLayout = {
   autosize: true,
@@ -140,11 +139,6 @@ function BinaryAnimation({ mass1, mass2 }) {
           animation-delay: -${animationDuration / 2}s;
         }
 
-        @keyframes binary-orbit {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-
         .binary-animation-panel .inspiral-radius {
           transform: translateX(92px);
           animation: binary-inspiral 8s ease-in-out infinite alternate;
@@ -277,38 +271,19 @@ export default function BBHSimulator({ onAnalyze }) {
     setResult(null);
 
     try {
-      const response = await fetch(
-        `${API_URL}/api/waveform/compact-binary`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            source_type: sourceType,
-            mass1: Number(mass1),
-            mass2: Number(mass2),
-            f_lower: Number(fLower),
-            sample_rate: Number(sampleRate),
-            approximant: "TaylorT4",
-            distance_mpc: Number(distance),
-            inclination: Number(inclination) * Math.PI / 180,
-            spin1z: Number(spin1),
-            spin2z: Number(spin2),
-            coa_phase: 0,
-          }),
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          typeof data.detail === "string"
-            ? data.detail
-            : JSON.stringify(data.detail || data)
-        );
-      }
+      const data = await generateCompactBinaryWaveform({
+        source_type: sourceType,
+        mass1: Number(mass1),
+        mass2: Number(mass2),
+        f_lower: Number(fLower),
+        sample_rate: Number(sampleRate),
+        approximant: "TaylorT4",
+        distance_mpc: Number(distance),
+        inclination: Number(inclination) * Math.PI / 180,
+        spin1z: Number(spin1),
+        spin2z: Number(spin2),
+        coa_phase: 0,
+      });
 
       const waveform = data.waveform ?? data;
 

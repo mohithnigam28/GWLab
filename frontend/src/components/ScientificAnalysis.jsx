@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Plot from "react-plotly.js";
 import { calculateSpectrum } from "../services/api";
 
@@ -23,82 +23,102 @@ const plotLayout = {
 };
 
 export default function ScientificAnalysis({ initialSignal }) {
-  const [strain, setStrain] = useState("");
-  const [sampleRate, setSampleRate] = useState(1024);
+  const importedValues = initialSignal?.strain;
+
+  const validImportedSignal =
+    Array.isArray(importedValues) && importedValues.length >= 2;
+
+  const [strain, setStrain] = useState(
+    () => validImportedSignal ? importedValues.join(", ") : ""
+  );
+
+  const [sampleRate, setSampleRate] = useState(
+    () => initialSignal?.sample_rate ?? 1024
+  );
+
   const [segmentDuration, setSegmentDuration] = useState(0.125);
   const [overlap, setOverlap] = useState(0.5);
 
-  const [sourceInfo, setSourceInfo] = useState(null);
+  const [sourceInfo, setSourceInfo] = useState(
+    () => validImportedSignal ? initialSignal : null
+  );
+
   const [results, setResults] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  async function analyseValues(
-    values,
-    rate,
-    duration,
-    overlapValue
-  ) {
-    setLoading(true);
-    setError("");
-    setResults(null);
+  const analyseValues = useCallback(
+    async (values, rate, duration, overlapValue) => {
+      setLoading(true);
+      setError("");
+      setResults(null);
 
-    try {
-      const result = await calculateSpectrum({
-        strain: values,
-        sample_rate: Number(rate),
-        segment_duration: Number(duration),
-        overlap: Number(overlapValue),
-        window: "hann",
-      });
+      try {
+        const result = await calculateSpectrum({
+          strain: values,
+          sample_rate: Number(rate),
+          segment_duration: Number(duration),
+          overlap: Number(overlapValue),
+          window: "hann",
+        });
 
-      const data = result;
+        if (
+          !result.frequencies ||
+          !result.psd ||
+          !result.asd ||
+          !result.metadata
+        ) {
+          throw new Error(
+            "The backend returned an unexpected spectrum response."
+          );
+        }
 
-      if (
-        !data.frequencies ||
-        !data.psd ||
-        !data.asd ||
-        !data.metadata
-      ) {
-        throw new Error(
-          "The backend returned an unexpected spectrum response."
-        );
+        setResults(result);
+
+      } catch (err) {
+        setError(err.message || "Unable to analyse the signal.");
+
+      } finally {
+        setLoading(false);
       }
+    },
+    []
+  );
 
-      setResults(data);
-    } catch (err) {
-      setError(err.message || "Unable to analyse the signal.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
+  // Automatically analyse an imported waveform.
   useEffect(() => {
     if (!initialSignal) return;
 
-    const values = initialSignal.strain;
+    const timer = setTimeout(() => {
+      const values = initialSignal.strain;
 
-    if (!Array.isArray(values) || values.length < 2) {
-      setError("The imported waveform does not contain enough samples.");
-      return;
-    }
+      if (!Array.isArray(values) || values.length < 2) {
+        setError(
+          "The imported waveform does not contain enough samples."
+        );
+        return;
+      }
 
-    const rate = initialSignal.sample_rate;
+      setStrain(values.join(", "));
+      setSampleRate(initialSignal.sample_rate);
+      setSourceInfo(initialSignal);
 
-    setStrain(values.join(", "));
-    setSampleRate(rate);
-    setSourceInfo(initialSignal);
+      analyseValues(
+        values,
+        initialSignal.sample_rate,
+        segmentDuration,
+        overlap
+      );
+    }, 0);
 
-    setResults(null);
+    return () => clearTimeout(timer);
 
-    analyseValues(
-      values,
-      rate,
-      segmentDuration,
-      overlap
-    );
-
-  }, [initialSignal]);
+  }, [
+    initialSignal,
+    segmentDuration,
+    overlap,
+    analyseValues,
+  ]);
 
   async function runAnalysis() {
     const strainValues = strain
@@ -114,7 +134,10 @@ export default function ScientificAnalysis({ initialSignal }) {
       return;
     }
 
-    if (!Number.isFinite(Number(sampleRate)) || Number(sampleRate) <= 0) {
+    if (
+      !Number.isFinite(Number(sampleRate)) ||
+      Number(sampleRate) <= 0
+    ) {
       setError("Sampling frequency must be positive.");
       return;
     }
@@ -187,7 +210,9 @@ export default function ScientificAnalysis({ initialSignal }) {
             <div className="imported-signal-grid">
               <div>
                 <span>Source</span>
-                <strong>{sourceInfo.source_type || "Compact Binary"}</strong>
+                <strong>
+                  {sourceInfo.source_type || "Compact Binary"}
+                </strong>
               </div>
 
               <div>
@@ -212,7 +237,9 @@ export default function ScientificAnalysis({ initialSignal }) {
 
               <div>
                 <span>Samples</span>
-                <strong>{sourceInfo.strain.length.toLocaleString()}</strong>
+                <strong>
+                  {sourceInfo.strain.length.toLocaleString()}
+                </strong>
               </div>
             </div>
           </div>
