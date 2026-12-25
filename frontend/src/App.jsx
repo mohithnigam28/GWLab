@@ -28,6 +28,7 @@ const navigation = [
   {
     section: "TOOLS",
     items: [
+      ["GWOSC Explorer", "◉"],
       ["Data Management", "⇩"],
       ["Documentation", "▤"],
     ],
@@ -138,7 +139,8 @@ function Overview({ setPage, backend }) {
     ["Cosmological SGWB", "Explore early-universe spectral shapes."],
     ["Scientific Analysis", "Calculate power and amplitude spectral densities."],
     ["Detector Laboratory", "Explore interferometer antenna responses."],
-    ["Data Management", "Export numerical strain data."],
+    ["GWOSC Explorer", "Browse GWOSC events and retrieve public detector strain data."],
+    ["Data Management", "Import numerical strain samples and export them as CSV."],
     ["Documentation", "Review scientific concepts and assumptions."],
   ];
 

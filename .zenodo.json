@@ -7,17 +7,21 @@
       "affiliation": "CHRIST (Deemed to be University), Bengaluru, India"
     }
   ],
-  "description": "GWLab is an open-source scientific research and educational platform focused on gravitational-wave physics. It provides binary black hole, binary neutron star, and neutron star-black hole source simulations; waveform visualisation for multiple gravitational-wave sources; Power Spectral Density and Amplitude Spectral Density analysis tools; interactive educational modules covering signal classification, gravitational-wave superposition, astrophysical and cosmological stochastic gravitational-wave backgrounds, including spectral shapes associated with first-order phase transitions; and illustrative gravitational-wave sonification.",
-  "version": "1.0.0",
+  "description": "GWLab is an open-source scientific research and educational platform for gravitational-wave physics. Version 1.1.0 includes numerical compact-binary waveform generation using PyCBC for BBH, BNS and NSBH systems; waveform visualisation; power spectral density estimation using Welch's method; amplitude spectral density calculation; and interactive educational modules for gravitational-wave sources, signal classification, superposition, detector responses, and astrophysical and cosmological stochastic gravitational-wave backgrounds. The platform also provides a GWOSC Explorer for browsing public event catalogues, retrieving detector strain data, and caching downloaded scientific data files. Documentation describes the scientific methods, assumptions and limitations of the modules. Some SGWB and detector-response modules are illustrative simplified models, not calibrated predictions or complete research pipelines.",
+  "version": "1.1.0",
   "license": "MIT",
   "keywords": [
-    "Gravitational Waves",
     "Astrophysics",
+    "GWOSC",
+    "Gravitational Waves",
+    "Gravitational-Wave Data Analysis",
+    "Open Science",
+    "Open Source",
     "Physics",
-    "Scientific Computing",
     "PyCBC",
-    "Stochastic Gravitational-Wave Background",
-    "Open Source"
+    "Scientific Computing",
+    "Scientific Software",
+    "Stochastic Gravitational-Wave Background"
   ],
   "access_right": "open",
   "related_identifiers": [

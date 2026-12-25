@@ -6,6 +6,9 @@ services:
     environment:
       PORT: 8000
       GWLAB_ALLOWED_ORIGINS: ${GWLAB_ALLOWED_ORIGINS:-http://localhost:8080}
+      GWLAB_DATA_CACHE: /data/gwosc
+    volumes:
+      - gwlab_data:/data
     restart: unless-stopped
 
   frontend:
@@ -17,3 +20,6 @@ services:
     depends_on:
       - backend
     restart: unless-stopped
+
+volumes:
+  gwlab_data:

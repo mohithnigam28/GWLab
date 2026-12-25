@@ -1,3 +1,5 @@
+import ScientificDocumentation from "./Documentation";
+import GWOSCExplorer from "./GWOSCExplorer";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Plot from "react-plotly.js";
 
@@ -973,6 +975,7 @@ function Documentation() {
 }
 
 export default function ResearchModules({ page }) {
+  if (page === "GWOSC Explorer") return <GWOSCExplorer />;
   if (page === "GW Source Visualiser") return <SourceVisualiser />;
   if (page === "Signal Classification") return <SignalClassification />;
   if (page === "Superposition") return <Superposition />;
@@ -980,6 +983,6 @@ export default function ResearchModules({ page }) {
   if (page === "Cosmological SGWB") return <CosmologicalSGWB />;
   if (page === "Detector Laboratory") return <DetectorLab />;
   if (page === "Data Management") return <DataManagement />;
-  if (page === "Documentation") return <Documentation />;
+  if (page === "Documentation") return <ScientificDocumentation />;
   return <SourceVisualiser />;
 }

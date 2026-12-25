@@ -1889,3 +1889,158 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================
+   GWLAB SCIENTIFIC DOCUMENTATION
+========================================= */
+
+.documentation-intro {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 4px solid #7565e8;
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 22px;
+  color: var(--text);
+}
+
+.documentation-intro h2 {
+  margin-top: 0;
+  margin-bottom: 14px;
+}
+
+.documentation-intro p {
+  color: var(--muted, #aab6cc);
+  line-height: 1.85;
+}
+
+.documentation-progress {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  margin: 20px 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 12px;
+  letter-spacing: 1.5px;
+}
+
+.documentation-progress strong {
+  color: #8d82ff;
+}
+
+.documentation-chapter {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  color: var(--text);
+  transition: border-color 0.2s ease;
+}
+
+.documentation-chapter[open] {
+  border-color: #7565e8;
+}
+
+.documentation-chapter summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 21px 24px;
+}
+
+.documentation-chapter summary::-webkit-details-marker {
+  display: none;
+}
+
+.documentation-chapter summary::after {
+  content: "+";
+  float: right;
+  color: #8d82ff;
+  font-size: 25px;
+  font-weight: 300;
+}
+
+.documentation-chapter[open] summary::after {
+  content: "−";
+}
+
+.documentation-group {
+  display: block;
+  color: #8d82ff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin-bottom: 9px;
+}
+
+.documentation-title {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+  padding-right: 25px;
+}
+
+.documentation-summary {
+  display: block;
+  margin-top: 9px;
+  color: var(--muted, #aab6cc);
+  line-height: 1.65;
+  font-size: 13px;
+  padding-right: 20px;
+}
+
+.documentation-content {
+  padding: 4px 25px 24px;
+  border-top: 1px solid var(--border);
+}
+
+.documentation-content section {
+  margin-top: 22px;
+}
+
+.documentation-content h3 {
+  color: #9b91ff;
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+.documentation-content p {
+  color: var(--muted, #aab6cc);
+  line-height: 1.9;
+  font-size: 14px;
+  margin: 0;
+}
+
+.documentation-intro a,
+.documentation-content a {
+  color: #9b91ff;
+  text-decoration: none;
+}
+
+.documentation-intro a:hover {
+  text-decoration: underline;
+}
+
+.documentation-footer {
+  color: var(--muted, #aab6cc);
+  font-size: 12px;
+  line-height: 1.8;
+  padding: 18px 4px;
+}
+
+@media (max-width: 650px) {
+  .documentation-chapter summary {
+    padding: 17px;
+  }
+
+  .documentation-content {
+    padding: 4px 17px 20px;
+  }
+
+  .documentation-title {
+    font-size: 16px;
+  }
+}
