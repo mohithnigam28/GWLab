@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="documentation/assets/gwlab-banner.png" alt="GWLab - Gravitational-Wave Physics" width="100%">
+</p>
+
 # GWLab
 ### An Open-Source Scientific Research and Educational Platform for Gravitational-Wave Physics
 
@@ -7,7 +11,20 @@ The project brings together computational tools and educational modules in a uni
 
 > **Scientific scope:** GWLab currently combines numerical scientific calculations with schematic and educational demonstrations. Illustrative models are not calibrated predictions and should not be treated as substitutes for complete research analyses.
 
-## Features
+
+## Screenshots
+
+### GWLab Homepage
+![GWLab Homepage](documentation/assets/screenshots/homepage.png)
+
+### Waveform Visualisation
+![GWLab Waveform Visualisation](documentation/assets/screenshots/waveform-visualisation.png)
+
+### Scientific Analysis Tools
+![GWLab Analysis Tools](documentation/assets/screenshots/analysis-tools.png)
+
+---
+\n## Features
 
 ### 1. Numerical Scientific Tools
 
