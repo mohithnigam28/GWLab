@@ -1,0 +1,30 @@
+{
+  "upload_type": "software",
+  "title": "GWLab: An Open-Source Scientific Research and Educational Platform for Gravitational-Wave Physics",
+  "creators": [
+    {
+      "name": "Nigam, Mohith",
+      "affiliation": "CHRIST (Deemed to be University), Bengaluru, India"
+    }
+  ],
+  "description": "GWLab is an open-source scientific research and educational platform focused on gravitational-wave physics. It provides binary black hole, binary neutron star, and neutron star-black hole source simulations; waveform visualisation for multiple gravitational-wave sources; Power Spectral Density and Amplitude Spectral Density analysis tools; interactive educational modules covering signal classification, gravitational-wave superposition, astrophysical and cosmological stochastic gravitational-wave backgrounds, including spectral shapes associated with first-order phase transitions; and illustrative gravitational-wave sonification.",
+  "version": "1.0.0",
+  "license": "MIT",
+  "keywords": [
+    "Gravitational Waves",
+    "Astrophysics",
+    "Physics",
+    "Scientific Computing",
+    "PyCBC",
+    "Stochastic Gravitational-Wave Background",
+    "Open Source"
+  ],
+  "access_right": "open",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/mohithnigam28/GWLab",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}
