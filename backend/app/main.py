@@ -14,6 +14,14 @@ from backend.scientific_engine.waveforms.compact_binary import (
 )
 from backend.scientific_engine.analysis.psd import calculate_psd
 from backend.scientific_engine.analysis.asd import calculate_asd
+from backend.scientific_engine.data.gwosc_client import (
+    GWOSCError,
+    GWOSCUpstreamError,
+    get_catalogs,
+    get_events,
+    get_event_strain_files,
+    fetch_event_strain,
+)
 
 
 # =====================================================
@@ -172,6 +180,86 @@ class PSDRequest(BaseModel):
     ]
 
     window: str = "hann"
+
+
+
+
+# =====================================================
+# GWOSC PUBLIC DATA API
+# =====================================================
+
+class GWOSCStrainRequest(BaseModel):
+    event: str = Field(min_length=1, max_length=100)
+    detector: Literal["H1", "L1", "V1", "K1"]
+    gps_start: FiniteFloat
+    duration: Annotated[
+        float,
+        Field(gt=0, le=8, allow_inf_nan=False)
+    ]
+    sample_rate: Literal[4096, 16384] = 4096
+
+
+@app.get("/api/gwosc/catalogs")
+def gwosc_catalogs():
+    try:
+        return get_catalogs()
+    except GWOSCError as error:
+        raise HTTPException(status_code=502, detail=str(error))
+
+
+@app.get("/api/gwosc/events")
+def gwosc_events(
+    catalog: str | None = None,
+    page: int = 1
+):
+    try:
+        return get_events(catalog=catalog, page=page)
+    except GWOSCError as error:
+        raise HTTPException(status_code=502, detail=str(error))
+
+
+@app.get("/api/gwosc/events/{event}/strain-files")
+def gwosc_strain_files(
+    event: str,
+    detector: Literal["H1", "L1", "V1", "K1"] | None = None,
+    sample_rate: int | None = None
+):
+    try:
+        if sample_rate is not None and sample_rate not in (4096, 16384):
+            raise HTTPException(
+                status_code=400,
+                detail="Sample rate must be 4096 or 16384 Hz."
+            )
+
+        return get_event_strain_files(
+            event,
+            detector=detector,
+            sample_rate=sample_rate
+        )
+    except GWOSCError as error:
+        raise HTTPException(status_code=502, detail=str(error))
+
+
+@app.post("/api/gwosc/strain")
+def gwosc_strain(request: GWOSCStrainRequest):
+    try:
+        return fetch_event_strain(
+            event=request.event,
+            detector=request.detector,
+            gps_start=request.gps_start,
+            duration=request.duration,
+            sample_rate=request.sample_rate
+        )
+    except GWOSCUpstreamError as error:
+        raise HTTPException(status_code=502, detail=str(error))
+    except GWOSCError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    except Exception:
+        logger.exception("GWOSC strain retrieval failed")
+        raise HTTPException(
+            status_code=500,
+            detail="GWOSC strain retrieval failed. Check server logs."
+        )
 
 
 # =====================================================
