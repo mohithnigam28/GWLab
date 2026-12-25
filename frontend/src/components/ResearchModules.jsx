@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Plot from "react-plotly.js";
 
 const panel = {
@@ -103,74 +103,276 @@ const sources = {
 };
 
 function SourceArtwork({ source }) {
-  const binary = ["Binary Black Holes", "Binary Neutron Stars", "Neutron Star–Black Hole"].includes(source);
+  const stars = Array.from({ length: 85 }, (_, i) => ({
+    x: (i * 137.5 + 23) % 650,
+    y: (i * 79.3 + 17) % 290,
+    r: i % 9 === 0 ? 1.5 : 0.7,
+    opacity: 0.25 + (i % 6) * 0.1,
+  }));
+
+  const isBH = source === "Binary Black Holes";
+  const isBNS = source === "Binary Neutron Stars";
+  const isNSBH = source === "Neutron Star–Black Hole";
 
   return (
     <div className="source-artwork">
-      <div className="artwork-label">SCHEMATIC SOURCE VISUALISATION</div>
-      <svg viewBox="0 0 650 290" role="img" aria-label={`Schematic illustration of ${source}`}>
+      <div className="artwork-label">ASTROPHYSICAL SOURCE · CONCEPTUAL RENDERING</div>
+
+      <svg
+        className="source-scene-svg"
+        viewBox="0 0 650 290"
+        role="img"
+        aria-label={`Conceptual astrophysical illustration of ${source}`}
+      >
         <defs>
-          <radialGradient id="starGlow">
-            <stop offset="0%" stopColor="#fff2bc" />
-            <stop offset="45%" stopColor="#f7a65a" />
-            <stop offset="100%" stopColor="#e65a79" stopOpacity="0.1" />
+          <radialGradient id="spaceBackground">
+            <stop offset="0%" stopColor="#172443" />
+            <stop offset="65%" stopColor="#090f20" />
+            <stop offset="100%" stopColor="#050914" />
           </radialGradient>
-          <radialGradient id="blackHole">
-            <stop offset="0%" stopColor="#050711" />
-            <stop offset="65%" stopColor="#10172b" />
-            <stop offset="85%" stopColor="#a28cff" />
-            <stop offset="100%" stopColor="#a28cff" stopOpacity="0" />
+
+          <radialGradient id="neutronSurface" cx="35%" cy="30%">
+            <stop offset="0%" stopColor="#f4ffff" />
+            <stop offset="22%" stopColor="#a7efff" />
+            <stop offset="58%" stopColor="#438acb" />
+            <stop offset="85%" stopColor="#183b75" />
+            <stop offset="100%" stopColor="#071326" />
           </radialGradient>
-          <radialGradient id="neutron">
-            <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="45%" stopColor="#70e8ff" />
-            <stop offset="100%" stopColor="#4785ff" stopOpacity="0.1" />
+
+          <radialGradient id="hotCore">
+            <stop offset="0%" stopColor="#fff8db" />
+            <stop offset="35%" stopColor="#ffcb83" />
+            <stop offset="70%" stopColor="#f17b68" />
+            <stop offset="100%" stopColor="#a93d73" stopOpacity="0.05" />
           </radialGradient>
+
+          <linearGradient id="accretionDisk" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#5bdcf5" stopOpacity="0.15" />
+            <stop offset="28%" stopColor="#83baff" />
+            <stop offset="48%" stopColor="#fff0c1" />
+            <stop offset="65%" stopColor="#ff9c67" />
+            <stop offset="100%" stopColor="#a34bce" stopOpacity="0.15" />
+          </linearGradient>
+
+          <linearGradient id="ejecta" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#ffdb9c" stopOpacity="0.9" />
+            <stop offset="45%" stopColor="#fa826f" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#9c65ef" stopOpacity="0.05" />
+          </linearGradient>
+
+          <filter id="softGlow">
+            <feGaussianBlur stdDeviation="7" />
+          </filter>
+
+          <filter id="wideGlow">
+            <feGaussianBlur stdDeviation="15" />
+          </filter>
         </defs>
 
-        {binary && <>
-          <ellipse cx="325" cy="145" rx="185" ry="70" fill="none" stroke="#7e72e9" strokeDasharray="5 8" opacity=".5" />
-          <ellipse cx="325" cy="145" rx="130" ry="48" fill="none" stroke="#35c6d9" strokeDasharray="3 7" opacity=".4" />
-          <path d="M140 145 Q325 5 510 145 Q325 285 140 145" fill="none" stroke="#7b6fe0" opacity=".35" />
-          <circle className="binary-object object-one" cx="250" cy="145" r={source === "Binary Black Holes" ? 55 : 35} fill={source === "Binary Black Holes" ? "url(#blackHole)" : "url(#neutron)"} />
-          <circle className="binary-object object-two" cx="400" cy="145" r={source === "Neutron Star–Black Hole" ? 55 : source === "Binary Black Holes" ? 43 : 35} fill={source === "Neutron Star–Black Hole" ? "url(#blackHole)" : source === "Binary Black Holes" ? "url(#blackHole)" : "url(#neutron)"} />
-          <text x="325" y="265" textAnchor="middle" fill="#a9b9d5" fontSize="12">ORBITAL INSPIRAL → MERGER</text>
-        </>}
+        <rect width="650" height="290" rx="13" fill="url(#spaceBackground)" />
 
-        {source === "Core-Collapse Supernova" && <>
-          <circle cx="325" cy="140" r="65" fill="url(#starGlow)" opacity=".9" />
-          <circle cx="325" cy="140" r="27" fill="#f8d6a0" />
-          {Array.from({ length: 12 }, (_, i) => {
-            const angle = i * Math.PI / 6;
-            const x1 = 325 + Math.cos(angle) * 65;
-            const y1 = 140 + Math.sin(angle) * 65;
-            const x2 = 325 + Math.cos(angle) * 135;
-            const y2 = 140 + Math.sin(angle) * 110;
-            return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#f59a69" strokeWidth="3" opacity=".65" />;
-          })}
-          <circle cx="325" cy="140" r="100" fill="none" stroke="#f6a56d" strokeDasharray="4 9" opacity=".6" />
-          <text x="325" y="270" textAnchor="middle" fill="#a9b9d5" fontSize="12">ASYMMETRIC CORE COLLAPSE</text>
-        </>}
+        {stars.map((star, i) => (
+          <circle
+            key={i}
+            cx={star.x}
+            cy={star.y}
+            r={star.r}
+            fill="#dceaff"
+            opacity={star.opacity}
+          />
+        ))}
 
-        {source === "Rotating Neutron Star" && <>
-          <ellipse cx="325" cy="140" rx="120" ry="42" fill="none" stroke="#6c8cf1" strokeDasharray="4 7" />
-          <ellipse cx="325" cy="140" rx="80" ry="30" fill="none" stroke="#6c8cf1" opacity=".4" />
-          <circle cx="325" cy="140" r="47" fill="url(#neutron)" />
-          <ellipse cx="325" cy="140" rx="48" ry="40" fill="none" stroke="#c4f6ff" strokeWidth="3" transform="rotate(25 325 140)" />
-          <path d="M325 80 L325 15 M325 200 L325 265" stroke="#71dfff" strokeWidth="2" strokeDasharray="5 5" />
-          <text x="325" y="280" textAnchor="middle" fill="#a9b9d5" fontSize="12">ROTATING NON-AXISYMMETRIC STAR</text>
-        </>}
+        {(isBH || isBNS || isNSBH) && (
+          <>
+            <ellipse
+              cx="325" cy="143" rx="230" ry="83"
+              fill="none" stroke="#7597d9" strokeWidth="0.8"
+              opacity="0.22" transform="rotate(-12 325 143)"
+            />
+            <path
+              d="M95 151 C180 38 467 35 555 145"
+              fill="none" stroke="#789bd9" strokeWidth="1"
+              opacity="0.2"
+            />
+          </>
+        )}
 
-        {source === "Unmodelled Burst" && <>
-          <circle cx="325" cy="140" r="38" fill="url(#starGlow)" />
-          {Array.from({ length: 16 }, (_, i) => {
-            const angle = i * Math.PI / 8;
-            return <line key={i} x1={325 + Math.cos(angle)*48} y1={140 + Math.sin(angle)*48} x2={325 + Math.cos(angle)*125} y2={140 + Math.sin(angle)*105} stroke="#a48aff" strokeWidth="2" opacity=".65" />;
-          })}
-          <circle cx="325" cy="140" r="105" fill="none" stroke="#9b83ff" strokeDasharray="4 7" />
-          <text x="325" y="270" textAnchor="middle" fill="#a9b9d5" fontSize="12">SHORT-DURATION TRANSIENT EVENT</text>
-        </>}
+        {isBH && (
+          <>
+            <ellipse cx="250" cy="145" rx="115" ry="28"
+              fill="none" stroke="#ffb477" strokeWidth="15"
+              opacity="0.2" filter="url(#wideGlow)" />
+            <ellipse cx="250" cy="145" rx="91" ry="20"
+              fill="none" stroke="url(#accretionDisk)" strokeWidth="9"
+              transform="rotate(-17 250 145)" />
+            <ellipse cx="250" cy="145" rx="68" ry="15"
+              fill="none" stroke="#ffe1b0" strokeWidth="2"
+              opacity="0.8" transform="rotate(-17 250 145)" />
+            <circle cx="250" cy="145" r="43" fill="#00030a" />
+            <circle cx="250" cy="145" r="49"
+              fill="none" stroke="#a8c5ff" strokeWidth="2" opacity="0.55" />
+
+            <ellipse cx="410" cy="145" rx="91" ry="24"
+              fill="none" stroke="#ff9c78" strokeWidth="13"
+              opacity="0.22" filter="url(#wideGlow)" />
+            <ellipse cx="410" cy="145" rx="72" ry="18"
+              fill="none" stroke="url(#accretionDisk)" strokeWidth="7"
+              transform="rotate(16 410 145)" />
+            <ellipse cx="410" cy="145" rx="52" ry="13"
+              fill="none" stroke="#ffe0b0" strokeWidth="2"
+              opacity="0.8" transform="rotate(16 410 145)" />
+            <circle cx="410" cy="145" r="34" fill="#00030a" />
+            <circle cx="410" cy="145" r="40"
+              fill="none" stroke="#a8c5ff" strokeWidth="2" opacity="0.55" />
+
+            <path d="M250 85 Q330 25 410 92"
+              fill="none" stroke="#a9c7ff" strokeWidth="1.5" opacity="0.45" />
+            <text x="325" y="265" textAnchor="middle"
+              fill="#c2d0eb" fontSize="11" letterSpacing="2">
+              BLACK-HOLE COALESCENCE
+            </text>
+          </>
+        )}
+
+        {isBNS && (
+          <>
+            <ellipse cx="325" cy="145" rx="130" ry="47"
+              fill="none" stroke="#75b9ed" strokeWidth="1.5"
+              opacity="0.35" transform="rotate(-14 325 145)" />
+            <ellipse cx="255" cy="145" rx="65" ry="20"
+              fill="none" stroke="#8ce8ff" strokeWidth="8"
+              opacity="0.22" filter="url(#softGlow)" />
+            <ellipse cx="395" cy="145" rx="65" ry="20"
+              fill="none" stroke="#8ce8ff" strokeWidth="8"
+              opacity="0.22" filter="url(#softGlow)" />
+            <circle cx="255" cy="145" r="31" fill="url(#neutronSurface)" />
+            <circle cx="395" cy="145" r="31" fill="url(#neutronSurface)" />
+            <path d="M235 128 Q255 112 275 130 M375 128 Q395 112 415 130"
+              fill="none" stroke="#e3fbff" strokeWidth="2" opacity="0.65" />
+            <circle cx="255" cy="145" r="38"
+              fill="none" stroke="#7de6ff" strokeWidth="1" opacity="0.45" />
+            <circle cx="395" cy="145" r="38"
+              fill="none" stroke="#7de6ff" strokeWidth="1" opacity="0.45" />
+            <path d="M290 145 Q325 110 360 145"
+              fill="none" stroke="#f8c78e" strokeWidth="2" opacity="0.7" />
+            <text x="325" y="265" textAnchor="middle"
+              fill="#c2d0eb" fontSize="11" letterSpacing="2">
+              NEUTRON-STAR MERGER
+            </text>
+          </>
+        )}
+
+        {isNSBH && (
+          <>
+            <ellipse cx="385" cy="145" rx="115" ry="29"
+              fill="none" stroke="#ffad79" strokeWidth="13"
+              opacity="0.2" filter="url(#wideGlow)" />
+            <ellipse cx="385" cy="145" rx="88" ry="21"
+              fill="none" stroke="url(#accretionDisk)" strokeWidth="8"
+              transform="rotate(-13 385 145)" />
+            <circle cx="385" cy="145" r="42" fill="#00030a" />
+            <circle cx="385" cy="145" r="48"
+              fill="none" stroke="#b5c9ff" strokeWidth="2" opacity="0.55" />
+            <circle cx="230" cy="145" r="29" fill="url(#neutronSurface)" />
+            <path d="M258 128 Q285 106 306 119"
+              fill="none" stroke="#8ce8ff" strokeWidth="3" opacity="0.7" />
+            <path d="M258 161 Q286 182 309 169"
+              fill="none" stroke="#8ce8ff" strokeWidth="2" opacity="0.45" />
+            <path d="M275 145 Q320 128 338 145"
+              fill="none" stroke="#f9b58a" strokeWidth="2" opacity="0.65" />
+            <text x="325" y="265" textAnchor="middle"
+              fill="#c2d0eb" fontSize="11" letterSpacing="2">
+              NEUTRON STAR–BLACK HOLE
+            </text>
+          </>
+        )}
+
+        {source === "Core-Collapse Supernova" && (
+          <>
+            <circle cx="325" cy="143" r="105"
+              fill="url(#ejecta)" opacity="0.18" filter="url(#wideGlow)" />
+            <circle cx="325" cy="143" r="94"
+              fill="none" stroke="#f6a17c" strokeWidth="2" opacity="0.55" />
+            <circle cx="325" cy="143" r="72"
+              fill="none" stroke="#eaa4a2" strokeWidth="5"
+              opacity="0.24" filter="url(#softGlow)" />
+            {Array.from({ length: 22 }, (_, i) => {
+              const a = i * Math.PI / 11;
+              const x1 = 325 + Math.cos(a) * 35;
+              const y1 = 143 + Math.sin(a) * 35;
+              const x2 = 325 + Math.cos(a + 0.16) * (78 + (i % 4) * 9);
+              const y2 = 143 + Math.sin(a + 0.16) * (67 + (i % 5) * 7);
+              return (
+                <path key={i} d={`M${x1} ${y1} Q${x2 + 8} ${y2 - 10} ${x2} ${y2}`}
+                  fill="none" stroke={i % 2 ? "#f3a27f" : "#9e9cff"}
+                  strokeWidth={i % 3 === 0 ? 2.5 : 1.2} opacity="0.65" />
+              );
+            })}
+            <circle cx="325" cy="143" r="26" fill="url(#hotCore)" />
+            <circle cx="325" cy="143" r="9" fill="#fff4d6" />
+            <text x="325" y="265" textAnchor="middle"
+              fill="#c2d0eb" fontSize="11" letterSpacing="2">
+              ASYMMETRIC STELLAR CORE COLLAPSE
+            </text>
+          </>
+        )}
+
+        {source === "Rotating Neutron Star" && (
+          <>
+            <path d="M325 112 L325 20 M325 174 L325 270"
+              stroke="#7bdfff" strokeWidth="23" opacity="0.09"
+              filter="url(#wideGlow)" />
+            <path d="M325 112 L325 20 M325 174 L325 270"
+              stroke="#8bdfff" strokeWidth="2" opacity="0.65" />
+            <path d="M265 143 Q325 54 385 143 Q325 232 265 143"
+              fill="none" stroke="#79c9ff" strokeWidth="1.5" opacity="0.5" />
+            <path d="M282 143 Q325 88 368 143 Q325 198 282 143"
+              fill="none" stroke="#b5e9ff" strokeWidth="1" opacity="0.55" />
+            <circle cx="325" cy="143" r="39" fill="url(#neutronSurface)" />
+            <ellipse cx="325" cy="143" rx="42" ry="34"
+              fill="none" stroke="#d8f7ff" strokeWidth="1.5"
+              transform="rotate(25 325 143)" opacity="0.7" />
+            <circle cx="312" cy="128" r="5" fill="#ffffff" opacity="0.55" />
+            <text x="325" y="265" textAnchor="middle"
+              fill="#c2d0eb" fontSize="11" letterSpacing="2">
+              ROTATING NON-AXISYMMETRIC NEUTRON STAR
+            </text>
+          </>
+        )}
+
+        {source === "Unmodelled Burst" && (
+          <>
+            <circle cx="325" cy="143" r="90"
+              fill="url(#hotCore)" opacity="0.15" filter="url(#wideGlow)" />
+            <ellipse cx="325" cy="143" rx="112" ry="78"
+              fill="none" stroke="#b19aff" strokeWidth="2" opacity="0.4" />
+            <ellipse cx="325" cy="143" rx="82" ry="105"
+              fill="none" stroke="#7dc9ff" strokeWidth="1.5"
+              opacity="0.35" transform="rotate(25 325 143)" />
+            {Array.from({ length: 18 }, (_, i) => {
+              const a = i * Math.PI / 9;
+              const x = 325 + Math.cos(a) * (55 + (i % 3) * 10);
+              const y = 143 + Math.sin(a) * (45 + (i % 4) * 8);
+              return (
+                <path key={i}
+                  d={`M325 143 Q${x + 20} ${y - 25} ${x} ${y}`}
+                  fill="none" stroke={i % 2 ? "#a995ff" : "#7fdcff"}
+                  strokeWidth="1.5" opacity="0.6" />
+              );
+            })}
+            <circle cx="325" cy="143" r="22" fill="url(#hotCore)" />
+            <circle cx="325" cy="143" r="6" fill="#fff5dc" />
+            <text x="325" y="265" textAnchor="middle"
+              fill="#c2d0eb" fontSize="11" letterSpacing="2">
+              TRANSIENT GRAVITATIONAL-WAVE EVENT
+            </text>
+          </>
+        )}
       </svg>
+
+      <p className="source-artwork-caption">
+        Conceptual astrophysical illustration · Not to scale · Not a numerical simulation
+      </p>
     </div>
   );
 }
@@ -195,6 +397,203 @@ function waveformFor(type) {
   }
 
   return { t, y };
+}
+
+
+function WaveformAudio({ source }) {
+  const contextRef = useRef(null);
+  const sourceRef = useRef(null);
+  const gainRef = useRef(null);
+
+  const [playing, setPlaying] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [volume, setVolume] = useState(0.65);
+  const [speed, setSpeed] = useState(1);
+
+  useEffect(() => {
+    return () => {
+      try {
+        sourceRef.current?.stop();
+      } catch {
+        /* Audio source may already have stopped. */
+      }
+      contextRef.current?.close();
+    };
+  }, []);
+
+  function makeAudioBuffer(context) {
+    const sampleRate = context.sampleRate;
+    const duration = 3;
+    const count = Math.floor(sampleRate * duration);
+    const buffer = context.createBuffer(1, count, sampleRate);
+    const data = buffer.getChannelData(0);
+
+    for (let i = 0; i < count; i++) {
+      const t = i / sampleRate;
+      const v = t / duration;
+      let value;
+
+      if (source === "Binary Black Holes" ||
+          source === "Binary Neutron Stars" ||
+          source === "Neutron Star–Black Hole") {
+        const envelope = Math.min(1, Math.pow(v / 0.96, 1.3));
+        const phase = 2 * Math.PI * 8 * (8 * v + 28 * v * v);
+        value = envelope * Math.sin(phase);
+      } else if (source === "Rotating Neutron Star") {
+        value =
+          0.65 * Math.sin(2 * Math.PI * 280 * v) +
+          0.12 * Math.sin(2 * Math.PI * 560 * v);
+      } else {
+        const envelope = Math.exp(-Math.pow((v - 0.5) / 0.075, 2));
+        value = envelope * (
+          Math.sin(2 * Math.PI * 520 * v) +
+          0.3 * Math.sin(2 * Math.PI * 840 * v)
+        );
+      }
+
+      data[i] = value * 0.7;
+    }
+
+    return buffer;
+  }
+
+  async function play() {
+    if (paused && contextRef.current) {
+      await contextRef.current.resume();
+      setPaused(false);
+      setPlaying(true);
+      return;
+    }
+
+    const AudioContextClass =
+      window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContextClass) {
+      alert("Your browser does not support Web Audio.");
+      return;
+    }
+
+    const context = new AudioContextClass();
+    const buffer = makeAudioBuffer(context);
+    const sourceNode = context.createBufferSource();
+    const gain = context.createGain();
+
+    sourceNode.buffer = buffer;
+    sourceNode.playbackRate.value = speed;
+    gain.gain.value = volume;
+
+    sourceNode.connect(gain);
+    gain.connect(context.destination);
+
+    sourceNode.onended = () => {
+      setPlaying(false);
+      setPaused(false);
+      sourceRef.current = null;
+    };
+
+    contextRef.current = context;
+    sourceRef.current = sourceNode;
+    gainRef.current = gain;
+
+    await context.resume();
+    sourceNode.start();
+
+    setPlaying(true);
+    setPaused(false);
+  }
+
+  async function pause() {
+    if (contextRef.current && playing) {
+      await contextRef.current.suspend();
+      setPlaying(false);
+      setPaused(true);
+    }
+  }
+
+  function stop() {
+    try {
+      sourceRef.current?.stop();
+    } catch {
+      /* Audio source may already have stopped. */
+    }
+
+    contextRef.current?.close();
+
+    sourceRef.current = null;
+    contextRef.current = null;
+    gainRef.current = null;
+
+    setPlaying(false);
+    setPaused(false);
+  }
+
+  function changeVolume(value) {
+    const next = Number(value);
+    setVolume(next);
+    if (gainRef.current) gainRef.current.gain.value = next;
+  }
+
+  function changeSpeed(value) {
+    const next = Number(value);
+    setSpeed(next);
+    if (sourceRef.current) sourceRef.current.playbackRate.value = next;
+  }
+
+  return (
+    <div className="waveform-audio-panel">
+      <div>
+        <p className="eyebrow">WAVEFORM SONIFICATION</p>
+        <h3>Listen to this gravitational-wave signal</h3>
+        <p>
+          Hear an audible frequency-translated representation of the
+          selected source's characteristic signal.
+        </p>
+      </div>
+
+      <div className="audio-controls">
+        <button onClick={play} disabled={playing}>
+          ▶ {paused ? "Resume" : "Play"}
+        </button>
+        <button onClick={pause} disabled={!playing}>
+          ⏸ Pause
+        </button>
+        <button onClick={stop} disabled={!playing && !paused}>
+          ■ Stop
+        </button>
+      </div>
+
+      <div className="audio-settings">
+        <label>
+          Volume
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.05"
+            value={volume}
+            onChange={e => changeVolume(e.target.value)}
+          />
+        </label>
+
+        <label>
+          Playback speed: {speed.toFixed(1)}×
+          <input
+            type="range"
+            min="0.5"
+            max="2"
+            step="0.1"
+            value={speed}
+            onChange={e => changeSpeed(e.target.value)}
+          />
+        </label>
+      </div>
+
+      <small>
+        Sonified representation with frequency translation. This is not
+        the literal sound of gravitational waves and is not detector audio.
+      </small>
+    </div>
+  );
 }
 
 function SourceVisualiser() {
@@ -265,6 +664,7 @@ function SourceVisualiser() {
           source-specific physical simulation. Use the Source Simulator
           for PyCBC-generated compact binary waveforms.
         </p>
+        <WaveformAudio source={source} waveform={wave} />
       </div>
     </>
   );

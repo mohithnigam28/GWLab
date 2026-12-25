@@ -11,7 +11,6 @@ const navigation = [
     items: [
       ["Overview", "⌂"],
       ["Source Simulator", "◉"],
-      ["Waveform Lab", "〰"],
       ["GW Source Visualiser", "✧"],
       ["Signal Classification", "∿"],
       ["Superposition", "∩"],
@@ -116,7 +115,7 @@ export default function App() {
         <div className="page-content">
           {page === "Overview" ? (
             <Overview setPage={setPage} backend={backend} />
-          ) : page === "Source Simulator" || page === "Waveform Lab" ? (
+          ) : page === "Source Simulator" ? (
             <BBHSimulator onAnalyze={analyse} />
           ) : page === "Scientific Analysis" ? (
             <ScientificAnalysis initialSignal={signal} />
@@ -132,7 +131,6 @@ export default function App() {
 function Overview({ setPage, backend }) {
   const modules = [
     ["Source Simulator", "Generate compact binary coalescence waveforms."],
-    ["Waveform Lab", "Explore generated gravitational-wave signals."],
     ["GW Source Visualiser", "Visualise how different astrophysical sources produce GWs."],
     ["Signal Classification", "Explore continuous, burst and compact binary signals."],
     ["Superposition", "Combine deterministic time-domain signals."],
@@ -185,7 +183,7 @@ function Overview({ setPage, backend }) {
             >
               <div className="module-card-top">
                 <span className="module-icon">
-                  {["◉","〰","✧","∿","∩","✳","◈","⌁","⌖","⇩","▤"][i]}
+                  {["◉","✧","∿","∩","✳","◈","⌁","⌖","⇩","▤"][i]}
                 </span>
                 <span className="module-number">{String(i + 1).padStart(2,"0")}</span>
               </div>
