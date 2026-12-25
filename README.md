@@ -107,3 +107,38 @@ GWLab/
 ├── results/
 ├── test_waveform.py
 └── README.md
+
+---
+
+## Installation and Setup
+
+GWLab can be installed locally using Docker or by setting up the frontend
+and backend separately.
+
+**Recommended:** Docker Compose.
+
+See the complete [Installation Guide](documentation/installation/INSTALLATION.md).
+
+### Quick Start
+
+Clone and launch:
+
+    git clone https://github.com/mohithnigam28/GWLab.git
+    cd GWLab
+    docker compose up --build -d
+
+Open http://localhost:8080 in your browser.
+
+Stop GWLab:
+
+    docker compose down
+
+## Contributing
+
+Contributions are welcome. Please read
+[CONTRIBUTING.md](CONTRIBUTING.md) before submitting a pull request.
+
+## Licence
+
+GWLab is distributed under the MIT License.
+See the [LICENSE](LICENSE) file for details.
