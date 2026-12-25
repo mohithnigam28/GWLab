@@ -5,6 +5,11 @@
 # GWLab
 ### An Open-Source Scientific Research and Educational Platform for Gravitational-Wave Physics
 
+<p align="center">
+  <a href="https://doi.org/10.5281/zenodo.25629128"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25629128.svg" alt="DOI"></a>
+</p>
+
+
 GWLab is an independent scientific computing and educational platform designed to explore gravitational-wave physics through numerical simulations, signal analysis, and interactive scientific visualisations.
 
 The project brings together computational tools and educational modules in a unified web application, providing an accessible environment for exploring selected concepts and workflows in gravitational-wave astrophysics.
@@ -58,6 +63,7 @@ The project brings together computational tools and educational modules in a uni
 | Cosmological SGWB Explorer | Simplified phenomenological illustrations |
 | Astrophysical SGWB Explorer | Illustrative stochastic-background spectrum |
 | Detector Laboratory | Simplified detector-response concepts |
+| GWOSC Explorer | Public GWOSC event catalogues and detector strain retrieval |
 | Data Management | Strain input and CSV export |
 | Documentation | Scientific explanations and reference material |
 
@@ -149,6 +155,27 @@ Open http://localhost:8080 in your browser.
 Stop GWLab:
 
     docker compose down
+
+
+## DOI and Citation
+
+GWLab is archived on Zenodo.
+
+**Concept DOI (all versions):**
+
+[10.5281/zenodo.25629128](https://doi.org/10.5281/zenodo.25629128)
+
+This DOI always resolves to the latest published version of GWLab.
+
+**Version DOI (v1.1.0):**
+
+[10.5281/zenodo.25629129](https://doi.org/10.5281/zenodo.25629129)
+
+### Recommended citation
+
+Nigam, M. (2026). *GWLab: An Open-Source Scientific Research and Educational Platform for Gravitational-Wave Physics* (Version 1.1.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25629129
+
+When citing a specific release, use its version DOI. For general references to GWLab, use the concept DOI.
 
 ## Contributing
 

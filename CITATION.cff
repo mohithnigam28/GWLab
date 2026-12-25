@@ -1,13 +1,30 @@
 cff-version: 1.2.0
-message: "If you use GWLab in your research, please cite this software."
+message: "If you use GWLab in your research, please cite the software using the DOI for the version you used."
 type: software
 title: "GWLab: An Open-Source Scientific Research and Educational Platform for Gravitational-Wave Physics"
 authors:
   - family-names: Nigam
     given-names: Mohith
 abstract: >
-  GWLab is an interactive scientific computing and educational platform
+  GWLab is an open-source scientific computing and educational platform
   for gravitational-wave physics, combining numerical analysis tools,
-  waveform visualisation, and educational modules.
+  waveform visualisation, GWOSC data exploration, and educational modules.
+version: 1.1.0
+date-released: 2026-12-25
+doi: 10.5281/zenodo.25629129
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25629128
 repository-code: "https://github.com/mohithnigam28/GWLab"
+url: "https://doi.org/10.5281/zenodo.25629129"
 license: MIT
+preferred-citation:
+  type: software
+  authors:
+    - family-names: Nigam
+      given-names: Mohith
+  title: "GWLab: An Open-Source Scientific Research and Educational Platform for Gravitational-Wave Physics"
+  year: 2026
+  version: 1.1.0
+  publisher: Zenodo
+  doi: 10.5281/zenodo.25629129
